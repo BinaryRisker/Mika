@@ -256,7 +256,7 @@
     <plurals name="settings_auto_archive_days">
         <item quantity="other">%1$d ngày</item>
     </plurals>
-    <string name="settings_scheduled_quiet">Giờ yên lặng cho tác vụ đã lên lịch</string>
+    <string name="settings_scheduled_quiet">Giờ yên lặng (ke hoach mo hinh cho)</string>
     <string name="settings_scheduled_quiet_start">Thời gian bắt đầu</string>
     <string name="settings_scheduled_quiet_end">Thời gian kết thúc</string>
     <string name="settings_scheduled_quiet_equal">Chọn thời gian bắt đầu và kết thúc khác nhau để tắt tiếng thông báo.</string>

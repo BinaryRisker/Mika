@@ -152,8 +152,8 @@ fun PersonalAgentScreen(
             }
         }
     }
-    // The spacer after the last message is the bottom anchor, at index messages.size.
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = messages.size)
+    // 值班编辑占第 0 项，最后一条后面的空白锚点因此是 messages.size + 1。
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = messages.size + 1)
     var previousMessageCount by rememberSaveable { mutableIntStateOf(messages.size) }
     val active = state.tasks.filterNot { it.terminal }
     val activeIds = active.map { it.conversationId }
@@ -161,6 +161,7 @@ fun PersonalAgentScreen(
     val zone = remember { ZoneId.systemDefault() }
     val dayFormat = personalDayFormat()
     val context = LocalContext.current
+    LaunchedEffect(Unit) { com.wangzan101.mika.duty.DutyRuntime.resume(context) }
     val sendFailed = stringResource(R.string.personal_send_failed)
     fun send() {
         val text = draft.trim()
@@ -184,7 +185,7 @@ fun PersonalAgentScreen(
     LaunchedEffect(messages.size) {
         val countChanged = previousMessageCount != messages.size
         previousMessageCount = messages.size
-        if (countChanged && followLatest) list.scrollToItem(messages.size)
+        if (countChanged && followLatest) list.scrollToItem(messages.size + 1)
     }
     LaunchedEffect(composerHeight) {
         val growth = composerHeight - previousComposerHeight
@@ -200,10 +201,12 @@ fun PersonalAgentScreen(
                 replayTask = preview.conversationId
             },
         )
+        com.wangzan101.mika.duty.DutyStatusRow()
         Box(Modifier.weight(1f).fillMaxWidth().voiceDim(voiceHolding, reduceMotion)) {
             LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("personal-timeline"),
                 contentPadding = PaddingValues(horizontal = MikaSpace.Page, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item("duty") { com.wangzan101.mika.duty.DutyEditors() }
                 if (messages.isEmpty()) item("welcome") {
                     Column(Modifier.fillMaxWidth().padding(top = 60.dp, bottom = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.personal_welcome_title), style = MikaType.LargeTitle, color = c.ink, textAlign = TextAlign.Center)
@@ -243,7 +246,7 @@ fun PersonalAgentScreen(
                 item("bottom") { Spacer(Modifier.height(4.dp)) }
             }
             if (!followLatest && messages.isNotEmpty()) TextButton(
-                onClick = { followLatest = true; scope.launch { list.scrollToItem(messages.size) } },
+                onClick = { followLatest = true; scope.launch { list.scrollToItem(messages.size + 1) } },
                 modifier = Modifier.align(Alignment.BottomCenter).background(c.surface, CircleShape)) { Text(stringResource(R.string.personal_latest)) }
         }
         Composer(

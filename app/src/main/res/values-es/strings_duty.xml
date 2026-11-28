@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duty_quiet_detail">Con esto activo, un plan del modelo que llega a su hora espera a que termine el periodo y luego se ejecuta una vez. Los recordatorios siguen llegando. Si el inicio y el fin coinciden, no hay espera.</string>
+    <string name="duty_health_a11y">La accesibilidad no está conectada</string>
+    <string name="duty_health_battery">El uso de batería está restringido</string>
+    <string name="duty_health_assistant">El asistente no está en ejecución</string>
+    <string name="duty_fuse_paused">Los planes del modelo están en pausa tras interrupciones repetidas</string>
+    <string name="duty_fuse_continue">Continuar</string>
+    <string name="duty_intent_title">Intención a largo plazo</string>
+    <string name="duty_intent_hint">Una línea. Guardar crea un plan en pausa.</string>
+    <string name="duty_intent_save">Guardar</string>
+    <string name="duty_intent_saved">Guardado como un plan en pausa</string>
+    <string name="duty_hold_title">Borradores en espera</string>
+    <string name="duty_hold_agree">Permitir una vez</string>
+    <string name="duty_hold_deny">Rechazar</string>
+    <string name="duty_allow_title">Lista de envío permitido</string>
+    <string name="duty_allow_sub">Si no estás junto al teléfono, solo se envía un nombre que esté en la barra de título de esta app. Una lista vacía retiene cada envío.</string>
+    <string name="duty_allow_package">Paquete de la app</string>
+    <string name="duty_allow_target">Nombre en el título</string>
+    <string name="duty_allow_add">Añadir</string>
+    <string name="duty_ban_title">Bloqueos por paquete</string>
+    <string name="duty_ban_add">Bloquear envío, borrado y pago</string>
+    <string name="duty_secret_title">Secretos de scripts</string>
+    <string name="duty_secret_name">Nombre</string>
+    <string name="duty_secret_value">Valor</string>
+    <string name="duty_secret_add">Guardar en este teléfono</string>
+    <string name="duty_secret_saved">Guardado. El valor se queda en este teléfono.</string>
+    <string name="duty_sms_title">Resumen de SMS</string>
+    <string name="duty_sms_sub">Apagado por defecto. Solo los remitentes de la lista. Los códigos, contraseñas y números de tarjeta se descartan sin nota.</string>
+    <string name="duty_sms_sender">Remitente</string>
+    <string name="duty_sms_enable">Publicar los remitentes de la lista</string>
+    <string name="duty_sms_read">Leer ahora</string>
+    <string name="duty_section">Turno del teléfono de reserva</string>
+    <string name="duty_morning_title">Mañana</string>
+    <string name="duty_morning_note">La revisión de las 8:00 en días laborables se instala en pausa. Actívala en Planes.</string>
+    <string name="duty_morning_unverified">No se pudo verificar la nota de la mañana, así que no se envió nada.</string>
+    <string name="duty_calendar_allow">Permitir leer el calendario</string>
+    <string name="duty_remove">Quitar</string>
+</resources>

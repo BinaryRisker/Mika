@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duty_quiet_detail">وقتی روشن است، برنامه مدل که زمانش برسد تا پایان بازه صبر می کند و بعد یک بار اجرا می شود. یادآورها همچنان می رسند. اگر شروع و پایان یکی باشد انتظاری نیست.</string>
+    <string name="duty_health_a11y">دسترسی پذیری وصل نیست</string>
+    <string name="duty_health_battery">مصرف باتری محدود است</string>
+    <string name="duty_health_assistant">دستیار در حال اجرا نیست</string>
+    <string name="duty_fuse_paused">پس از قطع های پیاپی، برنامه های مدل متوقف شدند</string>
+    <string name="duty_fuse_continue">ادامه</string>
+    <string name="duty_intent_title">نیت بلندمدت</string>
+    <string name="duty_intent_hint">یک خط. ذخیره کردن یک برنامه خاموش می سازد.</string>
+    <string name="duty_intent_save">ذخیره</string>
+    <string name="duty_intent_saved">به صورت برنامه خاموش ذخیره شد</string>
+    <string name="duty_hold_title">پیش نویس های در انتظار</string>
+    <string name="duty_hold_agree">یک بار اجازه بده</string>
+    <string name="duty_hold_deny">رد</string>
+    <string name="duty_allow_title">فهرست مجاز ارسال</string>
+    <string name="duty_allow_sub">وقتی دور هستید فقط نامی که در نوار عنوان این برنامه است ارسال می شود. فهرست خالی هر ارسال دور را نگه می دارد.</string>
+    <string name="duty_allow_package">بسته برنامه</string>
+    <string name="duty_allow_target">نام در عنوان</string>
+    <string name="duty_allow_add">افزودن</string>
+    <string name="duty_ban_title">مسدودسازی بسته</string>
+    <string name="duty_ban_add">ارسال، حذف و پرداخت را ببند</string>
+    <string name="duty_secret_title">رازهای اسکریپت</string>
+    <string name="duty_secret_name">نام</string>
+    <string name="duty_secret_value">مقدار</string>
+    <string name="duty_secret_add">روی این گوشی ذخیره کن</string>
+    <string name="duty_secret_saved">ذخیره شد. مقدار روی این گوشی می ماند.</string>
+    <string name="duty_sms_title">خلاصه پیامک</string>
+    <string name="duty_sms_sub">پیش فرض خاموش است. فقط فرستنده های فهرست. کد، گذرواژه و شماره کارت بدون یادداشت حذف می شوند.</string>
+    <string name="duty_sms_sender">فرستنده</string>
+    <string name="duty_sms_enable">فرستنده های فهرست را نشان بده</string>
+    <string name="duty_sms_read">اکنون بخوان</string>
+    <string name="duty_section">کشیک گوشی یدکی</string>
+    <string name="duty_morning_title">صبح</string>
+    <string name="duty_morning_note">بررسی صبح روزهای کاری ساعت 8:00 خاموش نصب می شود. از برنامه ها روشن کنید.</string>
+    <string name="duty_morning_unverified">یادداشت صبح با زمان این اجرا جور نشد، پس چیزی فرستاده نشد.</string>
+    <string name="duty_calendar_allow">اجازه خواندن تقویم</string>
+    <string name="duty_remove">حذف</string>
+</resources>

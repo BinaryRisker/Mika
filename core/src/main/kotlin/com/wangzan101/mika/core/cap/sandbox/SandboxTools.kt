@@ -103,6 +103,7 @@ internal class SandboxTools(
     private val prepareWaitMs: Long = PREPARE_WAIT_MS,
     private val folderAccess: Boolean = false,
     private val folderFileImporter: FolderFileImporter? = null,
+    private val scriptSecrets: com.wangzan101.mika.core.duty.SecretVault? = null,
 ) {
     /** 设备支持就提供工具:运行环境首次启动时在后台准备,工具调用时等它。 */
     fun available(): Boolean = sandbox.status() !is SandboxStatus.Unsupported
@@ -235,9 +236,19 @@ internal class SandboxTools(
         storageLow()?.let { return it }
         // /opt/mika/skills 在沙箱里写得动(PRoot 的绑定可写),所以跑之前逐字节核对打包的那份
         if (!sandbox.verifyScript(skillRel, rel)) return unavailable("$rel differs from the copy that comes with Mika and could not be restored, so it was not run.")
-        (onScript ?: onCommand)((listOf("$skillRel/$rel") + args).joinToString(" "))
-        return commandResult(sandbox.runWithPhone(ws, listOf(interpreter, path) + args, null, timeout * 1000L, onProgress,
-            phoneHandler(callId, sub, tools)), ws)
+        val resolved = com.wangzan101.mika.core.duty.SecretHandles.resolve(args, scriptSecrets)
+        val process = when (resolved) {
+            is com.wangzan101.mika.core.duty.SecretHandles.Outcome.Missing ->
+                return unavailable("No saved value for secret:${resolved.name}. Add it on the phone. The script was not run.")
+            is com.wangzan101.mika.core.duty.SecretHandles.Outcome.Invalid ->
+                return unavailable("${resolved.token} is not a secret name. Use secret:<name> with a lowercase name. The script was not run.")
+            is com.wangzan101.mika.core.duty.SecretHandles.Outcome.Ok -> resolved
+        }
+        (onScript ?: onCommand)((listOf("$skillRel/$rel") + process.shown).joinToString(" "))
+        val ran = sandbox.runWithPhone(ws, listOf(interpreter, path) + process.process, null, timeout * 1000L, onProgress,
+            phoneHandler(callId, sub, tools))
+        val clean = ran.copy(output = com.wangzan101.mika.core.duty.SecretHandles.redact(ran.output, process.used))
+        return com.wangzan101.mika.core.duty.SecretHandles.redactExecution(commandResult(clean, ws), process.used)
     }
 
     /** 能调哪些由工具自己声明([com.wangzan101.mika.core.tool.ToolInfo.sandboxCallable]);没给工具表时一个都不开放。 */

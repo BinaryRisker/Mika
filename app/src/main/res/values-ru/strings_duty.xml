@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duty_quiet_detail">Когда это включено, план модели, которому пришло время, ждет конца окна и затем выполняется один раз. Напоминания по-прежнему приходят. Одинаковые начало и конец ничего не откладывают.</string>
+    <string name="duty_health_a11y">Специальные возможности не подключены</string>
+    <string name="duty_health_battery">Расход батареи ограничен</string>
+    <string name="duty_health_assistant">Помощник не запущен</string>
+    <string name="duty_fuse_paused">Планы модели на паузе после повторных прерываний</string>
+    <string name="duty_fuse_continue">Продолжить</string>
+    <string name="duty_intent_title">Долгое намерение</string>
+    <string name="duty_intent_hint">Одна строка. Сохранение создает выключенный план.</string>
+    <string name="duty_intent_save">Сохранить</string>
+    <string name="duty_intent_saved">Сохранено как выключенный план</string>
+    <string name="duty_hold_title">Черновики в ожидании</string>
+    <string name="duty_hold_agree">Разрешить один раз</string>
+    <string name="duty_hold_deny">Отклонить</string>
+    <string name="duty_allow_title">Список разрешенной отправки</string>
+    <string name="duty_allow_sub">Когда вас нет рядом, уходит только имя в заголовке этого приложения. Пустой список удерживает каждая отправку.</string>
+    <string name="duty_allow_package">Пакет приложения</string>
+    <string name="duty_allow_target">Имя в заголовке</string>
+    <string name="duty_allow_add">Добавить</string>
+    <string name="duty_ban_title">Запрет по пакету</string>
+    <string name="duty_ban_add">Запретить отправку, удаление и оплату</string>
+    <string name="duty_secret_title">Секреты скриптов</string>
+    <string name="duty_secret_name">Имя</string>
+    <string name="duty_secret_value">Значение</string>
+    <string name="duty_secret_add">Сохранить на этом телефоне</string>
+    <string name="duty_secret_saved">Сохранено. Значение остается на этом телефоне.</string>
+    <string name="duty_sms_title">Сводка SMS</string>
+    <string name="duty_sms_sub">По умолчанию выключено. Только отправители из списка. Коды, пароли и номера карт отбрасываются без пометки.</string>
+    <string name="duty_sms_sender">Отправитель</string>
+    <string name="duty_sms_enable">Показывать отправителей из списка</string>
+    <string name="duty_sms_read">Прочитать сейчас</string>
+    <string name="duty_section">Дежурство запасного телефона</string>
+    <string name="duty_morning_title">Утро</string>
+    <string name="duty_morning_note">Утренняя проверка в 8:00 по будням ставится выключенной. Включите ее в планах.</string>
+    <string name="duty_morning_unverified">Утреннюю заметку не удалось сверить, поэтому ничего не отправлено.</string>
+    <string name="duty_calendar_allow">Разрешить чтение календаря</string>
+    <string name="duty_remove">Удалить</string>
+</resources>

@@ -13,7 +13,12 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import com.wangzan101.mika.core.tool.Verb
+import com.wangzan101.mika.core.duty.AwayHold
+import com.wangzan101.mika.core.duty.DutyVerdict
+import com.wangzan101.mika.core.run.Attendance
+import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.core.run.RunProvenance
+import com.wangzan101.mika.core.screen.uistate.UiElement
 
 /** 一次动作执行前的审批结论。 */
 sealed interface Decision {
@@ -32,8 +37,23 @@ sealed interface Decision {
     data class Mismatch(val hit: Irreversible, val reason: String) : Decision
     /** 要花钱,本次运行却问不到手机旁的用户,直接拒绝。 */
     data class Denied(val hit: Irreversible) : Decision
+    /** 人不在旁边:发送或删除留成稿,这一下不执行。电脑或手机只能对这个编号回答一次。 */
+    data class Held(val hit: Irreversible, val askId: String) : Decision
     /** 作用在 Mika 自己身上,不做。 */
     data object OwnApp : Decision
+}
+
+/**
+ * 值班留稿插在原来的审批前面。留稿或按包拒绝时不再放行。
+ * 没有值班规则时，放行和拒绝跟以前一样。
+ */
+internal fun applyDuty(policy: Approval, verdict: DutyVerdict?, asked: Irreversible): Decision? = when (verdict) {
+    is DutyVerdict.Held -> Decision.Held(asked, verdict.askId)
+    DutyVerdict.Reject -> Decision.Denied(asked)
+    DutyVerdict.Pass, null -> when (policy) {
+        Approval.Deny -> Decision.Denied(asked)
+        Approval.Allow, Approval.Ask -> null
+    }
 }
 
 /**
@@ -51,6 +71,8 @@ class ConfirmDecision(
     private val autonomous: Boolean = false,
     /** Mika 自己的包名:作用在它上面的写操作一律不做(不自己给自己点同意、改设置)。 */
     private val selfPackage: String? = null,
+    /** 人不在执行机旁时,发送和删除留稿。不传就保持原来的审批。 */
+    private val away: AwayHold? = null,
 ) {
     /**
      * 刚判过的这一步是对外动作(发送、提交:判定命中、放行后要做的)时它所在的网站或 App(见 [OutwardPacing.siteOf]),
@@ -122,11 +144,25 @@ class ConfirmDecision(
         fun audit(decision: String) {
             if (decision != "allowed" || risk.level.outward || risk.payment) recorder?.approval(origin, tool, asked, risk, decision)
         }
-        when (ApprovalPolicy.decide(risk, provenance)) {
-            Approval.Allow -> return null.also { audit("allowed") }
-            Approval.Deny -> return Decision.Denied(asked).also { audit("denied") }
-            Approval.Ask -> Unit
+        val approval = ApprovalPolicy.decide(risk, provenance)
+        val verdict = away?.let { hold ->
+            val screenNow = screen
+            val title = titleLine(screenNow)
+            hold.consider(
+                asked.action,
+                away = provenance.attendance == Attendance.Unattended || provenance.origin != RunOrigin.Ui,
+                packageName = screenNow?.packageName,
+                title = title,
+                body = bodyOf(asked, typing),
+                titleShows = { target -> titleShows(target, screenNow) },
+                nowMs = recorder?.now() ?: System.currentTimeMillis(),
+            )
         }
+        applyDuty(approval, verdict, asked)?.let { decided ->
+            audit(if (decided is Decision.Held) "held" else "denied")
+            return decided
+        }
+        if (approval == Approval.Allow) return null.also { audit("allowed") }
         val required = Decision.Required(asked, risk.ask)
         val gate = confirmations?.takeIf { policy.usesGrant } ?: return required.also { audit("required") }
         val permit = risk.ask?.let { gate.permitsExactly(it, origin.step) } ?: gate.permits(asked, screen, origin.step, typing, listOfNotNull(seen))
@@ -152,7 +188,29 @@ class ConfirmDecision(
         } else "x=${arg("x")},y=${arg("y")} freshRead=$freshRead"
     }
 
+    private fun bodyOf(asked: Irreversible, typing: String?): String =
+        if (asked.action == IrrevAction.send) typing.orEmpty() else asked.matched
+
     companion object {
+        private const val TITLE_BAND = 150
+
+        /** 发送对象只认屏幕顶部标题栏,和确认关卡同一条带。 */
+        internal fun titleShows(target: String, screen: ScreenSnapshot?): Boolean {
+            val wanted = target.trim()
+            if (wanted.length < 2 || screen == null) return false
+            return screen.elements.any { element ->
+                !element.editable && wanted in element.name && inTitleBand(element)
+            }
+        }
+
+        internal fun titleLine(screen: ScreenSnapshot?): String =
+            screen?.elements.orEmpty()
+                .filter { !it.editable && it.name.isNotBlank() && inTitleBand(it) }
+                .joinToString(" ") { it.name.trim() }
+                .take(80)
+
+        private fun inTitleBand(element: UiElement): Boolean = element.bounds.size == 4 && element.bounds[1] <= TITLE_BAND
+
         /**
          * 不读屏的预判(大小模型分工用):按上一次读屏,这一步可能是不可逆的,或不知道点的是什么(看图得来、找不到元素);
          * 这样的一步交主模型做。

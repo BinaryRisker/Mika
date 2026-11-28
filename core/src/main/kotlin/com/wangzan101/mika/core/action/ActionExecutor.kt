@@ -62,8 +62,10 @@ class ActionExecutor(
     /** 同一网站、App 里连着做对外动作(发送、提交)时两次之间的间隔(见 [OutwardPacing]);默认不等。 */
     private val pacing: OutwardPacing = OutwardPacing.Off,
     private val onScreenAction: ((Verb?, JsonObject, ToolExecution) -> Unit)? = null,
+    /** 人不在旁边时的发送和删除留稿。不传就保持原来的审批。 */
+    private val away: com.wangzan101.mika.core.duty.AwayHold? = null,
 ) {
-    private val decision = ConfirmDecision(tools, confirmations, approvals, recorder = recorder, provenance = provenance, selfPackage = selfPackage, autonomous = autonomous)
+    private val decision = ConfirmDecision(tools, confirmations, approvals, recorder = recorder, provenance = provenance, selfPackage = selfPackage, autonomous = autonomous, away = away)
     private val pass = ActionPass()
 
     /** 配了确认关卡(付款能经用户同意后做)。 */
@@ -173,6 +175,7 @@ class ActionExecutor(
             is Decision.Required -> return blocked(call, args, origin, before, d.hit, null, followUp)
             is Decision.Mismatch -> return blocked(call, args, origin, before, d.hit, d.reason, followUp)
             is Decision.Denied -> return approvalUnavailable(call, args, origin, before, d.hit, followUp)
+            is Decision.Held -> return held(call, args, origin, before, d, followUp)
             Decision.Unresolved -> return refuse("target_unresolved", origin, before)
             Decision.OwnApp -> return ownApp(call, args, origin, before, followUp)
             else -> Unit
@@ -372,6 +375,24 @@ class ActionExecutor(
             recorder.result(origin.step, call.name, tools.verb(call.name), content, tools.portRecord(call.name, args), null, null, 0, origin.policy.source, call.id)
         }
         return ActionOutcome.Refused(code, content, before, hit)
+    }
+
+    /** 人不在旁边:稿已留下,这一下不执行。 */
+    private fun held(
+        call: Part.ToolCall, args: JsonObject, origin: Origin, before: List<GuardVerdict>, held: Decision.Held, followUp: FollowUp,
+    ): ActionOutcome {
+        val content = buildJsonObject {
+            put("ok", false)
+            put("error", "held_not_sent")
+            put("executed", false)
+            put("ask_id", held.askId)
+            put("message", "This send or delete was drafted because nobody is at the phone. It was not executed. Agree once with this ask id from a paired computer, or deny it on the phone.")
+        }
+        if (origin.policy.recordsRefusal) {
+            followUp.refused(content)
+            recorder.result(origin.step, call.name, tools.verb(call.name), content, tools.portRecord(call.name, args), null, null, 0, origin.policy.source, call.id)
+        }
+        return ActionOutcome.Refused("held_not_sent", content, before, held.hit)
     }
 
     /** 要问的一步没有同意(用户没同意,或问不到人):[answer] 就是结果,照被拦下一样记。 */

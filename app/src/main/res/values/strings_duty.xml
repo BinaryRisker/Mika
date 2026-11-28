@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duty_quiet_detail">While this is on, a model plan that comes due waits until the window ends, then runs once. Reminders still arrive. Matching start and end times never wait.</string>
+    <string name="duty_health_a11y">Accessibility is not connected</string>
+    <string name="duty_health_battery">Battery use is restricted</string>
+    <string name="duty_health_assistant">The assistant is not running</string>
+    <string name="duty_fuse_paused">Model plans are paused after repeated interruptions</string>
+    <string name="duty_fuse_continue">Continue</string>
+    <string name="duty_intent_title">Long-term intent</string>
+    <string name="duty_intent_hint">One line. Saving creates a paused plan.</string>
+    <string name="duty_intent_save">Save</string>
+    <string name="duty_intent_saved">Saved as a paused plan</string>
+    <string name="duty_hold_title">Drafts waiting</string>
+    <string name="duty_hold_agree">Allow once</string>
+    <string name="duty_hold_deny">Refuse</string>
+    <string name="duty_allow_title">Send allow list</string>
+    <string name="duty_allow_sub">When you are away, only a name in this app title bar can be sent. An empty list holds every away send.</string>
+    <string name="duty_allow_package">App package</string>
+    <string name="duty_allow_target">Name in the title</string>
+    <string name="duty_allow_add">Add</string>
+    <string name="duty_ban_title">Package blocks</string>
+    <string name="duty_ban_add">Block send, delete, and pay</string>
+    <string name="duty_secret_title">Script secrets</string>
+    <string name="duty_secret_name">Name</string>
+    <string name="duty_secret_value">Value</string>
+    <string name="duty_secret_add">Save on this phone</string>
+    <string name="duty_secret_saved">Saved. The value stays on this phone.</string>
+    <string name="duty_sms_title">SMS digest</string>
+    <string name="duty_sms_sub">Off by default. Only listed senders. Codes, passwords, and card numbers are dropped with no note.</string>
+    <string name="duty_sms_sender">Sender</string>
+    <string name="duty_sms_enable">Release listed senders</string>
+    <string name="duty_sms_read">Read now</string>
+    <string name="duty_section">Spare-phone duty</string>
+    <string name="duty_morning_title">Morning</string>
+    <string name="duty_morning_note">The weekday 8:00 morning check is installed paused. Turn it on from Plans.</string>
+    <string name="duty_morning_unverified">The morning note could not be verified, so nothing was sent.</string>
+    <string name="duty_calendar_allow">Allow calendar read</string>
+    <string name="duty_remove">Remove</string>
+</resources>

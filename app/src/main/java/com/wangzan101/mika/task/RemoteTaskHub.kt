@@ -60,6 +60,8 @@ class RemoteTaskHub(
         override fun answer(id: String, text: String) = getOwned(owner, id) != null && this@RemoteTaskHub.answer(id, text)
         override fun cancel(id: String) = getOwned(owner, id) != null && this@RemoteTaskHub.cancel(id)
         override fun steer(id: String, text: String) = if (getOwned(owner, id) == null) null else this@RemoteTaskHub.steer(id, text)
+        override fun confirmHold(askId: String, agree: Boolean) = this@RemoteTaskHub.confirmHold(askId, agree)
+        override fun pendingHolds() = this@RemoteTaskHub.pendingHolds()
         override fun task(id: String) = getOwned(owner, id)
         override fun rememberedRunId(taskId: String) = rememberedRunOwned(owner, taskId)
         override fun taskForRun(runId: String) = taskForRunOwned(owner, runId)
@@ -148,6 +150,10 @@ class RemoteTaskHub(
     private fun pageOwned(owner: String, limit: Int, before: String?) = synchronized(this) {
         receipts.page(limit, before, owner).let { RemoteTaskPage(it.tasks.map(::current), it.nextBefore) }
     }
+
+    override fun confirmHold(askId: String, agree: Boolean) = com.wangzan101.mika.duty.DutyRuntime.confirm(context, askId, agree)
+
+    override fun pendingHolds() = com.wangzan101.mika.duty.DutyRuntime.pending(context)
 
     override fun answer(id: String, text: String): Boolean {
         val run = live(id) ?: return false

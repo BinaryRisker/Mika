@@ -1,6 +1,9 @@
 package com.wangzan101.mika.core.mcp
 
 import com.wangzan101.mika.core.agent.TaskState
+import com.wangzan101.mika.core.duty.HoldAnswer
+import com.wangzan101.mika.core.duty.HoldBoard
+import com.wangzan101.mika.core.duty.HoldCard
 import com.wangzan101.mika.core.remote.RemoteTask
 import com.wangzan101.mika.core.remote.RemoteTaskPage
 import com.wangzan101.mika.core.remote.RemoteTasks
@@ -13,6 +16,7 @@ class FakeRemoteTasks : RemoteTasks {
     val cancelled = mutableListOf<String>()
     val steered = mutableListOf<Pair<String, String>>()
     var refuse: String? = null
+    val holds = HoldBoard(ids = { "ask-1" })
     private var next = 0
 
     override fun scope(owner: String): RemoteTasks = object : RemoteTasks {
@@ -30,6 +34,8 @@ class FakeRemoteTasks : RemoteTasks {
         override fun answer(id: String, text: String) = owned(owner, id) != null && this@FakeRemoteTasks.answer(id, text)
         override fun cancel(id: String) = owned(owner, id) != null && this@FakeRemoteTasks.cancel(id)
         override fun steer(id: String, text: String) = if (owned(owner, id) == null) null else this@FakeRemoteTasks.steer(id, text)
+        override fun confirmHold(askId: String, agree: Boolean) = this@FakeRemoteTasks.confirmHold(askId, agree)
+        override fun pendingHolds() = this@FakeRemoteTasks.pendingHolds()
     }
 
     override fun start(goal: String, conversation: String?, requestId: String?, attachments: List<String>) =
@@ -72,6 +78,10 @@ class FakeRemoteTasks : RemoteTasks {
         cancelled += id
         return true
     }
+
+    override fun confirmHold(askId: String, agree: Boolean) = holds.answer(askId, agree, 0L) is HoldAnswer.Ok
+
+    override fun pendingHolds(): List<HoldCard> = holds.pending()
 
     override fun steer(id: String, text: String): String? {
         val task = tasks[id]?.takeIf { it.state is TaskState.Running } ?: return null

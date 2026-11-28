@@ -256,7 +256,7 @@
     <plurals name="settings_auto_archive_days">
         <item quantity="other">%1$d 日</item>
     </plurals>
-    <string name="settings_scheduled_quiet">定期タスクの通知を静かにする時間帯</string>
+    <string name="settings_scheduled_quiet">静かな時間（モデル計画は後回し）</string>
     <string name="settings_scheduled_quiet_start">開始時刻</string>
     <string name="settings_scheduled_quiet_end">終了時刻</string>
     <string name="settings_scheduled_quiet_equal">通知を静かにするには、開始時刻と終了時刻を別々に設定してください。</string>

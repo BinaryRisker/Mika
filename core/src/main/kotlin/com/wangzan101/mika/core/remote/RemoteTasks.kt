@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.remote
 
 import com.wangzan101.mika.core.agent.TaskState
+import com.wangzan101.mika.core.duty.HoldCard
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
@@ -59,6 +60,9 @@ interface RemoteTasks {
     /** 原子确认消息进入当前任务的收件箱;不能转成新任务。返回消息编号,拒绝为 null。 */
     fun steer(id: String, text: String): String?
     fun cancel(id: String): Boolean
+    /** 电脑对一条还没过期的发送或删除留稿同意或拒绝。对不上就不执行。付款和下单没有这个入口。 */
+    fun confirmHold(askId: String, agree: Boolean): Boolean = false
+    fun pendingHolds(): List<HoldCard> = emptyList()
 }
 
 /** 任务状态对电脑的说法;只读任务自己的状态,不另记。 */

@@ -604,6 +604,7 @@ internal fun SettingsContent(
         }
 
         StatusSummary(check, onProblem)
+        com.wangzan101.mika.duty.DutyStatusRow()
 
         GroupLabel(stringResource(R.string.settings_model))
         GroupCard {

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duty_quiet_detail">Khi bat, mot ke hoach mo hinh den gio se cho het khung gio roi chay mot lan. Loi nhac van toi. Gio bat dau va ket thuc trung nhau thi khong cho.</string>
+    <string name="duty_health_a11y">Truy cap khong duoc ket noi</string>
+    <string name="duty_health_battery">Viec dung pin bi han che</string>
+    <string name="duty_health_assistant">Tro ly khong chay</string>
+    <string name="duty_fuse_paused">Ke hoach mo hinh tam dung sau nhieu lan bi ngat</string>
+    <string name="duty_fuse_continue">Tiep tuc</string>
+    <string name="duty_intent_title">Y dinh lau dai</string>
+    <string name="duty_intent_hint">Mot dong. Luu se tao mot ke hoach dang tat.</string>
+    <string name="duty_intent_save">Luu</string>
+    <string name="duty_intent_saved">Da luu thanh ke hoach dang tat</string>
+    <string name="duty_hold_title">Ban nhap dang cho</string>
+    <string name="duty_hold_agree">Cho phep mot lan</string>
+    <string name="duty_hold_deny">Tu choi</string>
+    <string name="duty_allow_title">Danh sach gui duoc phep</string>
+    <string name="duty_allow_sub">Khi ban o xa, chi ten tren thanh tieu de cua ung dung nay duoc gui. Danh sach trong giu moi lan gui.</string>
+    <string name="duty_allow_package">Goi ung dung</string>
+    <string name="duty_allow_target">Ten tren tieu de</string>
+    <string name="duty_allow_add">Them</string>
+    <string name="duty_ban_title">Chan theo goi</string>
+    <string name="duty_ban_add">Chan gui, xoa va thanh toan</string>
+    <string name="duty_secret_title">Bi mat cua script</string>
+    <string name="duty_secret_name">Ten</string>
+    <string name="duty_secret_value">Gia tri</string>
+    <string name="duty_secret_add">Luu tren dien thoai nay</string>
+    <string name="duty_secret_saved">Da luu. Gia tri o lai tren dien thoai nay.</string>
+    <string name="duty_sms_title">Tom tat SMS</string>
+    <string name="duty_sms_sub">Mac dinh tat. Chi nguoi gui trong danh sach. Ma, mat khau va so the bi bo ma khong ghi chu.</string>
+    <string name="duty_sms_sender">Nguoi gui</string>
+    <string name="duty_sms_enable">Tha nhung nguoi gui trong danh sach</string>
+    <string name="duty_sms_read">Doc bay gio</string>
+    <string name="duty_section">Truc dien thoai du phong</string>
+    <string name="duty_morning_title">Buoi sang</string>
+    <string name="duty_morning_note">Kiem tra sang 8:00 cac ngay trong tuan duoc cai o trang thai tat. Bat no trong Ke hoach.</string>
+    <string name="duty_morning_unverified">Khong doi chieu duoc ghi chu buoi sang, nen khong gui gi.</string>
+    <string name="duty_calendar_allow">Cho phep doc lich</string>
+    <string name="duty_remove">Xoa</string>
+</resources>

@@ -29,6 +29,8 @@ Apart from the knowledge format, the developer docs are in Chinese for now.
 | [chatgpt-signin-check.md](chatgpt-signin-check.md) | Walking through "Sign in with ChatGPT" on a computer with the app's own code, before trying it on a phone |
 | [remote-device-access-check.md](remote-device-access-check.md) | Verification record for remote wake and unlock |
 | [remote-mcp.md](remote-mcp.md) | Remote CLI / MCP design (Chinese); [English deployment guide](../../companions/relay/README.md) |
+| [personal-assistant-goals.md](personal-assistant-goals.md) | Spare-phone duty stages (Chinese). The 0.1.37 delivery notes are not in this tree |
+| [spare-phone-scorecard.md](spare-phone-scorecard.md) | Blank scorecard for the fixed Android 12 spare-phone tasks. No device run this time |
 | [teach-mika.md](teach-mika.md) | How a demonstration becomes a skill draft waiting for review (Chinese) |
 
 ## Developer docs elsewhere in the repo

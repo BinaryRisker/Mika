@@ -193,6 +193,8 @@ fun toolDispatcher(
     pluginArgsDir: File = File(System.getProperty("java.io.tmpdir"), "mika-plugin-args"),
     /** Streams a document from a system-granted folder to this task's workspace. */
     folderFileImporter: FolderFileImporter? = null,
+    /** 脚本参数里的 secret:名字在沙箱外换成手机上的值。模型和运行记录仍只看见名字。 */
+    scriptSecrets: com.wangzan101.mika.core.duty.SecretVault? = null,
 ): ToolDispatcher {
     val attendedUi = runSpec.provenance.origin == RunOrigin.Ui && runSpec.provenance.attendance != Attendance.Unattended
     val helper = deviceFiles?.takeIf { attendedUi && (runSpec.capabilities == null || DEVICE_FILES in runSpec.capabilities) }
@@ -221,7 +223,8 @@ fun toolDispatcher(
                 folderFileImporter = folderFileImporter,
                 // When both sources are available, the helper group already registers the shared tools.
                 folderTools = if (helper == null) searchAndCopyTools(SANDBOX) else emptyList(),
-                budgetMs = sandboxBudgetMs)
+                budgetMs = sandboxBudgetMs,
+                scriptSecrets = scriptSecrets)
         },
         // 端口为空时整个能力不进装配(任务没明确要发微信)
         object : CapabilityProvider {

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duty_quiet_detail">عند التشغيل، تنتظر خطة النموذج التي يحين وقتها حتى نهاية الفترة ثم تعمل مرة واحدة. تبقى التذكيرات واصلة. إذا تطابق وقت البداية والنهاية فلن يكون هناك انتظار.</string>
+    <string name="duty_health_a11y">إمكانية الوصول غير متصلة</string>
+    <string name="duty_health_battery">استخدام البطارية مقيد</string>
+    <string name="duty_health_assistant">المساعد لا يعمل</string>
+    <string name="duty_fuse_paused">توقفت خطط النموذج بعد انقطاعات متكررة</string>
+    <string name="duty_fuse_continue">متابعة</string>
+    <string name="duty_intent_title">نية طويلة الأمد</string>
+    <string name="duty_intent_hint">سطر واحد. الحفظ ينشئ خطة متوقفة.</string>
+    <string name="duty_intent_save">حفظ</string>
+    <string name="duty_intent_saved">حُفظت كخطة متوقفة</string>
+    <string name="duty_hold_title">مسودات بانتظار الرد</string>
+    <string name="duty_hold_agree">السماح مرة واحدة</string>
+    <string name="duty_hold_deny">رفض</string>
+    <string name="duty_allow_title">قائمة السماح للإرسال</string>
+    <string name="duty_allow_sub">عندما تكون بعيدا، يمكن إرسال الاسم الظاهر في شريط عنوان هذا التطبيق فقط. القائمة الفارغة تبقي كل إرسال بعيد كمسودة.</string>
+    <string name="duty_allow_package">حزمة التطبيق</string>
+    <string name="duty_allow_target">الاسم في العنوان</string>
+    <string name="duty_allow_add">إضافة</string>
+    <string name="duty_ban_title">حظر حسب الحزمة</string>
+    <string name="duty_ban_add">حظر الإرسال والحذف والدفع</string>
+    <string name="duty_secret_title">أسرار البرامج النصية</string>
+    <string name="duty_secret_name">الاسم</string>
+    <string name="duty_secret_value">القيمة</string>
+    <string name="duty_secret_add">احفظ على هذا الهاتف</string>
+    <string name="duty_secret_saved">تم الحفظ. تبقى القيمة على هذا الهاتف.</string>
+    <string name="duty_sms_title">ملخص الرسائل</string>
+    <string name="duty_sms_sub">متوقف افتراضيا. المرسلون المدرجون فقط. تُسقط الرموز وكلمات المرور وأرقام البطاقات دون ملاحظة.</string>
+    <string name="duty_sms_sender">المرسل</string>
+    <string name="duty_sms_enable">إظهار المرسلين المدرجين</string>
+    <string name="duty_sms_read">اقرأ الآن</string>
+    <string name="duty_section">مناوبة الهاتف الاحتياطي</string>
+    <string name="duty_morning_title">الصباح</string>
+    <string name="duty_morning_note">فحص الصباح في أيام الأسبوع عند 8:00 يثبت متوقفا. شغله من الخطط.</string>
+    <string name="duty_morning_unverified">تعذر التحقق من ملاحظة الصباح، لذلك لم يُرسل شيء.</string>
+    <string name="duty_calendar_allow">السماح بقراءة التقويم</string>
+    <string name="duty_remove">إزالة</string>
+</resources>

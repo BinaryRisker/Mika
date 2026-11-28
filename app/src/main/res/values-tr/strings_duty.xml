@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duty_quiet_detail">Bu acikken, vakti gelen bir model plani pencere bitene kadar bekler ve sonra bir kez calisir. Animsaticilar yine gelir. Ayni baslangic ve bitis hic beklemez.</string>
+    <string name="duty_health_a11y">Erisilebilirlik bagli degil</string>
+    <string name="duty_health_battery">Pil kullanimi kisitli</string>
+    <string name="duty_health_assistant">Asistan calismiyor</string>
+    <string name="duty_fuse_paused">Tekrarlanan kesintilerden sonra model planlari durdu</string>
+    <string name="duty_fuse_continue">Devam</string>
+    <string name="duty_intent_title">Uzun vadeli niyet</string>
+    <string name="duty_intent_hint">Bir satir. Kaydetmek duraklatilmis bir plan olusturur.</string>
+    <string name="duty_intent_save">Kaydet</string>
+    <string name="duty_intent_saved">Duraklatilmis plan olarak kaydedildi</string>
+    <string name="duty_hold_title">Bekleyen taslaklar</string>
+    <string name="duty_hold_agree">Bir kez izin ver</string>
+    <string name="duty_hold_deny">Reddet</string>
+    <string name="duty_allow_title">Gonderim izin listesi</string>
+    <string name="duty_allow_sub">Uzaktayken yalnizca bu uygulamanin basligindaki bir ad gonderilir. Bos liste her uzak gonderimi tutar.</string>
+    <string name="duty_allow_package">Uygulama paketi</string>
+    <string name="duty_allow_target">Basliktaki ad</string>
+    <string name="duty_allow_add">Ekle</string>
+    <string name="duty_ban_title">Paket engelleri</string>
+    <string name="duty_ban_add">Gonderimi, silmeyi ve odemeyi engelle</string>
+    <string name="duty_secret_title">Betik gizleri</string>
+    <string name="duty_secret_name">Ad</string>
+    <string name="duty_secret_value">Deger</string>
+    <string name="duty_secret_add">Bu telefona kaydet</string>
+    <string name="duty_secret_saved">Kaydedildi. Deger bu telefonda kalir.</string>
+    <string name="duty_sms_title">SMS ozeti</string>
+    <string name="duty_sms_sub">Varsayilan kapali. Yalnizca listedeki gonderenler. Kodlar, parolalar ve kart numaralari not dusulmeden atilir.</string>
+    <string name="duty_sms_sender">Gonderen</string>
+    <string name="duty_sms_enable">Listedeki gonderenleri goster</string>
+    <string name="duty_sms_read">Simdi oku</string>
+    <string name="duty_section">Yedek telefon nobeti</string>
+    <string name="duty_morning_title">Sabah</string>
+    <string name="duty_morning_note">Hafta ici 8:00 sabah kontrolu duraklatilmis kurulur. Planlardan acin.</string>
+    <string name="duty_morning_unverified">Sabah notu dogrulanamadi, bu yuzden hicbir sey gonderilmedi.</string>
+    <string name="duty_calendar_allow">Takvim okumaya izin ver</string>
+    <string name="duty_remove">Kaldir</string>
+</resources>

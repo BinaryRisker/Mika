@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duty_quiet_detail">打開後，到點的模型計畫先不啟動，這段結束時每個計畫補跑一次。固定提醒照常送到。開始和結束相同則不會推遲。</string>
+    <string name="duty_health_a11y">無障礙沒有連上</string>
+    <string name="duty_health_battery">電池用量被限制</string>
+    <string name="duty_health_assistant">助手沒有在運行</string>
+    <string name="duty_fuse_paused">連續中斷後，模型計畫已暫停</string>
+    <string name="duty_fuse_continue">繼續</string>
+    <string name="duty_intent_title">長期意圖</string>
+    <string name="duty_intent_hint">一行。儲存後才有一條關著的計畫。</string>
+    <string name="duty_intent_save">儲存</string>
+    <string name="duty_intent_saved">已存成關著的計畫</string>
+    <string name="duty_hold_title">待確認的稿</string>
+    <string name="duty_hold_agree">同意這一次</string>
+    <string name="duty_hold_deny">拒絕</string>
+    <string name="duty_allow_title">發送允許名單</string>
+    <string name="duty_allow_sub">人不在時，只有這個應用標題欄裡的名字可以直接發送。名單為空則全部留稿。</string>
+    <string name="duty_allow_package">應用包名</string>
+    <string name="duty_allow_target">標題欄裡的名字</string>
+    <string name="duty_allow_add">新增</string>
+    <string name="duty_ban_title">按包禁止</string>
+    <string name="duty_ban_add">禁止發送、刪除和付款</string>
+    <string name="duty_secret_title">指令碼金鑰</string>
+    <string name="duty_secret_name">名字</string>
+    <string name="duty_secret_value">值</string>
+    <string name="duty_secret_add">存在這台手機上</string>
+    <string name="duty_secret_saved">已儲存。值留在這台手機上。</string>
+    <string name="duty_sms_title">簡訊摘要</string>
+    <string name="duty_sms_sub">預設關閉。只放行列出的寄件人。驗證碼、密碼和卡號整條丟掉，不另作說明。</string>
+    <string name="duty_sms_sender">寄件人</string>
+    <string name="duty_sms_enable">放行列出的寄件人</string>
+    <string name="duty_sms_read">現在讀</string>
+    <string name="duty_section">備用機值班</string>
+    <string name="duty_morning_title">早晨</string>
+    <string name="duty_morning_note">工作日 8:00 的早晨安排安裝後是關著的。到計畫裡再打開。</string>
+    <string name="duty_morning_unverified">早晨安排對不上這次讀到的時間，所以沒有通知。</string>
+    <string name="duty_calendar_allow">允許讀取日曆</string>
+    <string name="duty_remove">移除</string>
+</resources>

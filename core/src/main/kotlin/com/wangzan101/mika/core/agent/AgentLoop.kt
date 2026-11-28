@@ -187,6 +187,8 @@ class AgentLoop(
     /** 这一轮用的人格(名字 · 修订号);只写进运行记录,不参与提示词拼装。没有人格为 null。 */
     internal val personaLabel: String? = null,
     internal val stages: TaskStages? = null,
+    /** 人不在旁边时的发送和删除留稿。不传就保持原来的审批,循环和观察格式不变。 */
+    internal val away: com.wangzan101.mika.core.duty.AwayHold? = null,
 ) {
     init {
         require(maxSteps > 0) { "maxSteps must be positive" }
@@ -432,7 +434,8 @@ class AgentLoop(
         val recorder = ActionRecorder(sink, clock, saveScreen = { id, png -> sink.media(id, png) })
         val executor = ActionExecutor(tools, guards, confirmations, gate = ::awaitGate, recorder = recorder, offScreen = tools.offScreenGuard(), approvals = approvals,
             provenance = provenance,
-            selfPackage = selfPackage, autonomous = autonomous, pacing = outwardPacing, onScreenAction = stages?.let { it::action })
+            selfPackage = selfPackage, autonomous = autonomous, pacing = outwardPacing, onScreenAction = stages?.let { it::action },
+            away = away)
         media.clear()
         gapsNudged = false
         interruptedStep = 0

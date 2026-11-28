@@ -109,6 +109,14 @@ class RemoteTaskService(
         return task.id
     }
 
+    /** 只回答一条发送或删除留稿。未知、过期或已经答过就失败，对应的动作不会因此执行。 */
+    fun confirmHold(askId: String, agree: Boolean) {
+        if (!ID.matches(askId)) invalid("Invalid ask id")
+        if (!tasks.confirmHold(askId, agree)) conflict("This draft is unknown, expired, or already answered. The action was not run.")
+    }
+
+    fun pendingHolds() = tasks.pendingHolds()
+
     fun steer(id: String, text: String): RemoteSteerReceipt {
         paused.refuseRemote()
         val task = get(id)

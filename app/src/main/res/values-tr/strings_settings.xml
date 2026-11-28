@@ -261,7 +261,7 @@
         <item quantity="one">%1$d gün</item>
         <item quantity="other">%1$d gün</item>
     </plurals>
-    <string name="settings_scheduled_quiet">Zamanlanmış görev sessiz saatleri</string>
+    <string name="settings_scheduled_quiet">Sessiz saatler (model planlari bekler)</string>
     <string name="settings_scheduled_quiet_start">Başlangıç saati</string>
     <string name="settings_scheduled_quiet_end">Bitiş saati</string>
     <string name="settings_scheduled_quiet_equal">Bildirimleri susturmak için farklı başlangıç ve bitiş saatleri seçin.</string>

@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.remote
 
 import com.wangzan101.mika.core.agent.TaskState
+import com.wangzan101.mika.core.duty.HoldAction
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.core.run.record.RunSummary
@@ -53,6 +54,16 @@ class RemoteTaskApiTest {
         assertEquals(1, list.size)
         assertEquals(second["task_id"], list[0].jsonObject["task_id"])
         assertEquals(2, tasks.tasks.size)
+    }
+
+    @Test fun holdConfirmAgreesOnceAndRejectsASecondAnswer() {
+        tasks.holds.open(HoldAction.Send, "com.chat", "Ada", "hello", 0L)
+        assertTrue(request("/api/v1").second["capabilities"]!!.jsonArray.any { it.jsonPrimitive.content == "hold_confirm" })
+        assertEquals(1, request("/api/v1/holds").second["holds"]!!.jsonArray.size)
+        assertEquals(200, request("/api/v1/holds/ask-1", "POST", """{"agree":true}""").first)
+        assertEquals(409, request("/api/v1/holds/ask-1", "POST", """{"agree":false}""").first)
+        assertEquals(409, request("/api/v1/holds/missing", "POST", """{"agree":true}""").first)
+        assertTrue(request("/api/v1/holds").second["holds"]!!.jsonArray.isEmpty())
     }
 
     @Test fun answerAndCancellationGoThroughTheSameRules() {

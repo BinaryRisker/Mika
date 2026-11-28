@@ -651,6 +651,14 @@ def execute(args, secrets):
         action = args.action
         if action == "steer" and "task_steer" not in info.get("capabilities", []):
             incompatible(info, "task_steer", "Update Mika on the phone to steer a running task.")
+        if action == "hold":
+            if "hold_confirm" not in info.get("capabilities", []):
+                incompatible(info, "hold_confirm", "Update Mika on the phone to answer a send draft.")
+            if args.list:
+                return client.request("GET", "/holds")
+            if not getattr(args, "ask_id", None) or not re.fullmatch(r"[A-Za-z0-9_-]+", args.ask_id):
+                raise CliError("arguments", "ask_id must be the draft id returned by Mika.")
+            return client.request("POST", "/holds/" + args.ask_id, {"agree": not args.deny}, mutation=True)
         path = "/tasks" + ("/" + args.task_id if hasattr(args, "task_id") else "")
         if action == "run":
             return run_with_files(client, args, info)
@@ -806,6 +814,10 @@ def parser():
             answer.add_argument("--text-file", help="UTF-8 file, or - for stdin")
     listing = actions.add_parser("list", parents=[connection_options])
     listing.add_argument("--limit", type=bounded_int(1, 50), default=10)
+    hold = actions.add_parser("hold", parents=[connection_options], help="Agree or refuse one send or delete draft")
+    hold.add_argument("ask_id", nargs="?")
+    hold.add_argument("--deny", action="store_true", help="Refuse the draft")
+    hold.add_argument("--list", action="store_true", help="List drafts waiting on the phone")
     export = actions.add_parser("export", parents=[connection_options], help="Export a redacted run by task ID or run ID")
     export.add_argument("task_id", help="Task ID or run ID")
     export.add_argument("--events", action="store_true", help="Write the header followed by JSONL events")

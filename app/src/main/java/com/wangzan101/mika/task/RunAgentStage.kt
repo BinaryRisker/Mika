@@ -135,6 +135,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         // 同一网站、App 里连着联系别人、提交:两次之间隔一段随机的时间
         outwardPacing = OutwardPacing.human(),
         personaLabel = personaLabel,
+        away = com.wangzan101.mika.duty.DutyRuntime.away(service),
     )
     loop = agent
     liveFeed = agent.events.subscribe(liveEvents)

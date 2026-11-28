@@ -30,6 +30,8 @@
 | [chatgpt-signin-check.md](chatgpt-signin-check.md) | 上手机之前，在电脑上用 App 同一套代码走一遍「用 ChatGPT 登录」 |
 | [remote-device-access-check.md](remote-device-access-check.md) | 远程亮屏与解锁的验证记录 |
 | [personal-agent.md](personal-agent.md) | 长期个人主会话、独立任务委派与结果回流 |
+| [personal-assistant-goals.md](personal-assistant-goals.md) | 备用机值班的阶段顺序。0.1.37 的生产交付文档不在这棵树上 |
+| [spare-phone-scorecard.md](spare-phone-scorecard.md) | 安卓 12 备用机固定题的成绩单。这次没有真机，表是空的 |
 | [remote-mcp.md](remote-mcp.md) | 自托管远程 CLI / MCP 的部署、手机鉴权和断线语义 |
 | [teach-mika.md](teach-mika.md) | 人工示范怎样收成待确认的知识型技能 |
 | [anywhere.md](anywhere.md) | 只读 Web 控制台的手机端端点：对话与运行状态的契约、安全边界、已知限制与验证 |

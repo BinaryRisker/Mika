@@ -19,6 +19,7 @@ import com.wangzan101.mika.settings.ScheduledQuietHours
 import com.wangzan101.mika.settings.SystemStatus
 import com.wangzan101.mika.settings.notificationOverview
 import com.wangzan101.mika.task.ParallelLimit
+import com.wangzan101.mika.task.TriggerRuntime
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
@@ -46,6 +47,7 @@ fun NotificationsScreen(status: SystemStatus, onFix: (Fix) -> Unit, onBack: () -
     fun updateQuietHours(hours: ScheduledQuietHours) {
         flags.setScheduledQuietHours(hours)
         quietHours = hours
+        TriggerRuntime.flushCatchUp(context)
     }
     PageScaffold(StatusCopy.NOTIFICATIONS, onBack) {
         GroupCard {
@@ -91,6 +93,7 @@ fun NotificationsScreen(status: SystemStatus, onFix: (Fix) -> Unit, onBack: () -
                 }
             }
         }
+        if (quietHours.enabled) FooterNote(stringResource(R.string.duty_quiet_detail))
         if (quietHours.enabled && quietHours.start == quietHours.end) {
             FooterNote(stringResource(R.string.settings_scheduled_quiet_equal))
         }

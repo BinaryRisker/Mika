@@ -29,6 +29,14 @@ import com.wangzan101.mika.core.trigger.afterCheck
 import com.wangzan101.mika.core.trigger.conditionCheckGoal
 import com.wangzan101.mika.core.trigger.revertFire
 import com.wangzan101.mika.core.run.PauseFlag
+import com.wangzan101.mika.core.duty.CrashFuse
+import com.wangzan101.mika.core.duty.MorningDigest
+import com.wangzan101.mika.core.duty.MorningOutcome
+import com.wangzan101.mika.core.duty.MorningPlan
+import com.wangzan101.mika.core.duty.PlanAction
+import com.wangzan101.mika.core.duty.QuietDeferral
+import com.wangzan101.mika.duty.DutyRuntime
+import com.wangzan101.mika.duty.MorningDuty
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.MikaPause
 import java.io.File
@@ -40,6 +48,7 @@ import kotlinx.coroutines.launch
 /** 安卓闹钟的薄壳；时间与去重由持久化 TriggerStore 决定，闹钟广播可以重复来。 */
 object TriggerRuntime {
     private var recovered = false
+    private var pendingCatchUp = false
     /** 存下并布置闹钟;系统没准许准时闹钟(到点可能不准时或起不来)时引导用户去开一次,结果里照实说有没有提示到。 */
     @Synchronized fun schedule(context: Context, definition: TriggerDefinition, replaceExisting: Boolean = false): Scheduled {
         val store = store(context)
@@ -84,19 +93,75 @@ object TriggerRuntime {
 
     @Synchronized fun rearm(context: Context) {
         if (FeatureFlags.get(context).quitRequested()) arm(context, null)
-        else engine(context, store(context)).rearm(System.currentTimeMillis())
+        else {
+            store(context)
+            catchUpIfNeeded(context)
+            engine(context, store(context)).rearm(System.currentTimeMillis())
+        }
     }
 
     /** 完全退出时只撤系统闹钟,不改计划与待处理账本;下次打开 App 由 [rearm] 接着排。 */
-    @Synchronized fun suspendAlarms(context: Context) = arm(context, null)
+    @Synchronized fun suspendAlarms(context: Context) {
+        arm(context, null)
+        armQuiet(context, null)
+    }
 
     @Synchronized fun fire(context: Context) {
         // 已发出的广播可能晚于退出到达:不要认领时段,也不要发提醒,重新打开后仍可按原账本恢复
         if (FeatureFlags.get(context).quitRequested()) {
             arm(context, null)
+            armQuiet(context, null)
             return
         }
+        store(context)
+        catchUpIfNeeded(context)
         engine(context, store(context)).fire(System.currentTimeMillis())
+    }
+
+    /**
+     * 免打扰结束，或用户改了时段之后：还在免打扰里就改挂到结束时刻；熔断暂停时欠着的补跑留着；
+     * 否则每个欠下的计划只认领一次并启动。不把错过的每一档都补上。
+     */
+    @Synchronized fun flushCatchUp(context: Context) {
+        if (FeatureFlags.get(context).quitRequested()) {
+            armQuiet(context, null)
+            return
+        }
+        store(context)
+        pendingCatchUp = false
+        val now = System.currentTimeMillis()
+        val until = DutyRuntime.quietEnd(context, now)
+        if (until != null) {
+            armQuiet(context, until)
+            return
+        }
+        if (DutyRuntime.fusePaused(context)) return
+        val ids = DutyRuntime.takeOwed(context)
+        if (ids.isEmpty()) {
+            armQuiet(context, null)
+            return
+        }
+        val store = store(context)
+        val again = mutableListOf<String>()
+        for (id in ids) {
+            val trigger = store.get(id) ?: continue
+            if (!trigger.enabled || trigger.reminderText != null || trigger.id == MorningPlan.ID) continue
+            val window = store.claimNow(id, now)
+            if (window == null) {
+                again += id
+                continue
+            }
+            try {
+                TaskService.startTrigger(context, trigger.goal, trigger.threadId, window.key,
+                    trigger.conditionCheckGoal(ZoneId.systemDefault()), trigger.conditionGoal, automatic = false)
+                store.mark(window.key, TriggerWindowState.Dispatched)
+            } catch (e: Exception) {
+                reportStartFailure(context, store, trigger, window.key, e)
+            }
+        }
+        again.forEach { DutyRuntime.owe(context, it) }
+        armQuiet(context, if (again.isNotEmpty()) now + 60_000 else null)
+        engine(context, store).rearm(now)
     }
 
     /** 设备时区变化后,跟随旧设备时区的当地时间计划重算到新时区;显式钉了其他时区的不动。没有基线(首次使用)就只记下当前时区。 */
@@ -170,6 +235,7 @@ object TriggerRuntime {
             store.mark(window.key, TriggerWindowState.Skipped, decision.reason)
             return
         }
+        if (holdModelPlan(context, store, trigger, window.key)) return
         store.mark(window.key, TriggerWindowState.ActionDispatched)
         try { TaskService.startTrigger(context, goal, threadId, key, null, null) }
         catch (e: Exception) { reportStartFailure(context, store, trigger, window.key, e, before = trigger) }
@@ -212,8 +278,9 @@ object TriggerRuntime {
         val window = store.claimNow(id, System.currentTimeMillis()) ?: error(tr(R.string.trigger_busy))
         try {
             if (trigger.reminderText != null) deliverReminder(context, store, trigger, window.key)
+            else if (trigger.id == MorningPlan.ID) deliverMorning(context, store, window.key)
             else TaskService.startTrigger(context, trigger.goal, trigger.threadId, window.key,
-                trigger.conditionCheckGoal(ZoneId.systemDefault()), trigger.conditionGoal)
+                trigger.conditionCheckGoal(ZoneId.systemDefault()), trigger.conditionGoal, automatic = false)
             store.mark(window.key, TriggerWindowState.Dispatched)
         } catch (e: Exception) {
             reportStartFailure(context, store, trigger, window.key, e)
@@ -226,10 +293,25 @@ object TriggerRuntime {
     private fun store(context: Context): FileTriggerStore {
         val store = FileTriggerStore(File(context.filesDir, "triggers-v3.json"))
         if (!recovered) {
+            val active = setOf(TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched)
+            val interrupted = store.windows().any { window ->
+                window.state in active && store.get(window.triggerId)?.let {
+                    it.reminderText == null && it.id != MorningPlan.ID
+                } == true
+            }
             recoverActive(context, store, "process restarted before result was confirmed")
+            if (interrupted) DutyRuntime.noteStartup(context, true)
+            DutyRuntime.ensureMorning(context, store)
             recovered = true
+            pendingCatchUp = DutyRuntime.hasOwed(context)
         }
         return store
+    }
+
+    private fun catchUpIfNeeded(context: Context) {
+        if (!pendingCatchUp) return
+        pendingCatchUp = false
+        flushCatchUp(context)
     }
 
     private fun recoverActive(context: Context, store: FileTriggerStore, reason: String) {
@@ -253,10 +335,63 @@ object TriggerRuntime {
         { at -> arm(context, at) }, isIdle = { !((context.applicationContext as MikaApp).taskState.busy.value) },
         paused = MikaPause.get(context)) { trigger, window ->
             if (trigger.reminderText != null) deliverReminder(context, store, trigger, window.key)
-            else try { TaskService.startTrigger(context, trigger.goal, trigger.threadId, window.key,
+            else if (trigger.id == MorningPlan.ID) deliverMorning(context, store, window.key)
+            else if (!holdModelPlan(context, store, trigger, window.key)) {
+                try { TaskService.startTrigger(context, trigger.goal, trigger.threadId, window.key,
                     trigger.conditionCheckGoal(ZoneId.systemDefault()), trigger.conditionGoal) }
                 catch (e: Exception) { reportStartFailure(context, store, trigger, window.key, e); throw e }
+            }
         }
+
+    /** 熔断或免打扰时自己把这一档记成跳过，调用方随后的 Dispatched 记不上。固定提醒不进这里。 */
+    private fun holdModelPlan(context: Context, store: FileTriggerStore, trigger: TriggerDefinition, key: String): Boolean {
+        return when (val action = DutyRuntime.planAction(context, System.currentTimeMillis())) {
+            PlanAction.Run -> false
+            PlanAction.SkipFuse -> {
+                store.mark(key, TriggerWindowState.Skipped, CrashFuse.REASON)
+                true
+            }
+            is PlanAction.Defer -> {
+                DutyRuntime.owe(context, trigger.id)
+                armQuiet(context, action.untilMs)
+                store.mark(key, TriggerWindowState.Skipped, QuietDeferral.REASON)
+                true
+            }
+        }
+    }
+
+    private fun deliverMorning(context: Context, store: FileTriggerStore, key: String) {
+        when (val read = MorningDuty.collect(context)) {
+            MorningDuty.Collect.Unreadable -> {
+                noteMorning(context, key, tr(R.string.duty_morning_unverified))
+                store.mark(key, TriggerWindowState.Skipped, MorningPlan.UNVERIFIED)
+            }
+            is MorningDuty.Collect.Ready -> when (val outcome = MorningDigest.decide(DutyRuntime.morningSnapshot(context), read.snapshot)) {
+                is MorningOutcome.Quiet -> {
+                    DutyRuntime.saveMorning(context, outcome.snapshot)
+                    store.mark(key, TriggerWindowState.Delivered)
+                }
+                is MorningOutcome.Notify -> {
+                    DutyRuntime.saveMorning(context, outcome.snapshot)
+                    noteMorning(context, key, outcome.text, notify = true)
+                    store.mark(key, TriggerWindowState.Delivered)
+                }
+                is MorningOutcome.Unverified -> {
+                    noteMorning(context, key, tr(R.string.duty_morning_unverified))
+                    store.mark(key, TriggerWindowState.Skipped, MorningPlan.UNVERIFIED)
+                }
+            }
+        }
+    }
+
+    private fun noteMorning(context: Context, key: String, text: String, notify: Boolean = false) {
+        val conversations = ConversationStore.shared(context)
+        val runId = "morning:$key"
+        if (conversations.turns(MorningPlan.THREAD).none { it.runId == runId }) {
+            conversations.append(MorningPlan.THREAD, Turn("morning", text, if (notify) "succeeded" else "unverified", runId = runId))
+        }
+        if (notify) notifyLocal(context, MorningPlan.THREAD, key, tr(R.string.duty_morning_title), text)
+    }
 
     private fun deliverReminder(context: Context, store: FileTriggerStore, trigger: TriggerDefinition, key: String) {
         val text = trigger.reminderText ?: return
@@ -316,10 +451,15 @@ object TriggerRuntime {
         }
     }
 
-    private fun arm(context: Context, atMs: Long?) {
+    private fun arm(context: Context, atMs: Long?) = armAt(context, 0, ACTION, atMs)
+
+    /** 和主闹钟分开的请求码。免打扰结束时响这一下，用来补跑欠下的那一次。 */
+    private fun armQuiet(context: Context, atMs: Long?) = armAt(context, 1, QUIET_ACTION, atMs)
+
+    private fun armAt(context: Context, requestCode: Int, action: String, atMs: Long?) {
         val alarms = context.getSystemService(AlarmManager::class.java)
-        val intent = Intent(context, TriggerAlarmReceiver::class.java).setAction(ACTION)
-        val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val intent = Intent(context, TriggerAlarmReceiver::class.java).setAction(action)
+        val pending = PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         alarms.cancel(pending)
         val at = atMs?.takeUnless { FeatureFlags.get(context).quitRequested() }
         if (at != null) {
@@ -329,6 +469,7 @@ object TriggerRuntime {
     }
 
     private const val ACTION = "com.wangzan101.mika.task.TRIGGER_ALARM"
+    private const val QUIET_ACTION = "com.wangzan101.mika.task.QUIET_END"
     private const val PREFS = "triggers"
     private const val PROMPTED = "exact_alarm_prompted"
     private const val KEY_DEVICE_ZONE = "device_timezone"
@@ -345,12 +486,19 @@ object ExactAlarmGuide {
 /** 闹钟广播的 goAsync 期间系统替 App 撑着 CPU;派发到任务服务那一段由 [TriggerHandoffWake] 接着撑。 */
 class TriggerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != "com.wangzan101.mika.task.TRIGGER_ALARM") return
+        val app = context.applicationContext
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            try { TriggerRuntime.fire(context.applicationContext) }
-            catch (e: Exception) { Log.e("MikaTrigger", "alarm dispatch failed", e) }
-            finally { pending.finish() }
+            try {
+                when (intent.action) {
+                    "com.wangzan101.mika.task.TRIGGER_ALARM" -> TriggerRuntime.fire(app)
+                    "com.wangzan101.mika.task.QUIET_END" -> TriggerRuntime.flushCatchUp(app)
+                }
+            } catch (e: Exception) {
+                Log.e("MikaTrigger", "alarm dispatch failed", e)
+            } finally {
+                pending.finish()
+            }
         }
     }
 }

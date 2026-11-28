@@ -102,13 +102,15 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 sandbox = sandbox, workspace = { workspaceKey.wire }, runSpec = childSpec,
                 conversationId = conversationId, inlineScreen = speed.inlineScreen,
                 sandboxBudgetMs = sandboxBudgetMs,
-                adaptiveVision = speed.adaptiveVision)
+                adaptiveVision = speed.adaptiveVision,
+                scriptSecrets = com.wangzan101.mika.duty.ScriptSecretStore(service))
             childTools.manualControl = manualControl
             AgentLoop(model, childTools, basePrompt, maxSteps = childSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
                 // 子任务跟着询问 / 自主;询问时它也过关卡,子任务里花钱的一步一律不做
                 confirmations = runApproval.gate(), approvals = runApproval, autonomous = runApproval.startedAutonomous,
                 promptTransform = { promptHook.transform(it) },
-                reviewFinalAnswer = false, flags = speed, outwardPacing = OutwardPacing.human(), personaLabel = personaLabel)
+                reviewFinalAnswer = false, flags = speed, outwardPacing = OutwardPacing.human(), personaLabel = personaLabel,
+                away = com.wangzan101.mika.duty.DutyRuntime.away(service))
         },
         store = (service.application as MikaApp).childRuns,
         ownerAlive = { job?.isActive == true },
@@ -215,7 +217,8 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         self = selfPort,
         selfOperate = selfPort?.takeIf { FeatureFlags.get(service).selfOperate() },
         pluginTools = pluginTools, pluginScriptRunner = pluginRunner,
-        pluginArgsDir = java.io.File(service.cacheDir, "plugin-args"))
+        pluginArgsDir = java.io.File(service.cacheDir, "plugin-args"),
+        scriptSecrets = com.wangzan101.mika.duty.ScriptSecretStore(service))
     dispatcher = tools
     tools.manualControl = manualControl
     manualTargetNow = target@{

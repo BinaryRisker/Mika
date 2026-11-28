@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -77,6 +78,7 @@ class RemoteTaskApi(
                     if (service.exportEnabled) add("run_export")
                     if (history != null) add("history")
                     if (companion) { add("conversations"); add("running") }
+                    add("hold_confirm")
                 }
                 if (history != null) put("history_enabled", history.enabled)
                 putJsonObject("limits") {
@@ -91,6 +93,30 @@ class RemoteTaskApi(
             method(req, "GET")
             val access = device ?: throw ApiError(503, "device_unavailable", "Device state is unavailable")
             return ok(runBlocking { access.state().toJson() })
+        }
+        if (req.path == "$ROOT/holds") {
+            method(req, "GET")
+            return ok(buildJsonObject {
+                putJsonArray("holds") {
+                    service.pendingHolds().forEach { card ->
+                        add(buildJsonObject {
+                            put("ask_id", card.askId)
+                            put("action", card.action.name.lowercase())
+                            card.packageName?.let { put("package", it) }
+                            put("title", card.title)
+                            put("body", card.body)
+                            put("created_at_ms", card.createdMs)
+                        })
+                    }
+                }
+            })
+        }
+        HOLD.matchEntire(req.path)?.let { match ->
+            method(req, "POST")
+            val fields = body(req, setOf("agree"))
+            val agree = boolean(fields, "agree") ?: invalid("agree is required")
+            service.confirmHold(match.groupValues[1], agree)
+            return ok(buildJsonObject { put("ask_id", match.groupValues[1]); put("accepted", true) })
         }
         if (req.path == "$ROOT/tasks") {
             return when (req.method) {
@@ -247,6 +273,12 @@ class RemoteTaskApi(
         else -> invalid("$key must be a string")
     }
 
+    private fun boolean(body: JsonObject, key: String): Boolean? = when (val v = body[key]) {
+        null, JsonNull -> null
+        is JsonPrimitive -> if (v.isString) invalid("$key must be a boolean") else v.booleanOrNull ?: invalid("$key must be a boolean")
+        else -> invalid("$key must be a boolean")
+    }
+
     private fun integer(body: JsonObject, key: String): Int? = when (val v = body[key]) {
         null, JsonNull -> null
         is JsonPrimitive -> if (!v.isString) v.intOrNull ?: invalid("$key must be an integer") else invalid("$key must be an integer")
@@ -277,6 +309,7 @@ class RemoteTaskApi(
         private val EXPORT_PATH = Regex("$ROOT/tasks/$ID/export")
         private val UPLOAD = Regex("$ROOT/uploads(?:/([A-Za-z0-9_-]+)(/discard)?)?")
         private val RESULT = Regex("$ROOT/tasks/($ID)/files/($ID)")
+        private val HOLD = Regex("$ROOT/holds/($ID)")
         private val HISTORY_ID = Regex("[A-Za-z0-9_-]{1,80}")
         private val SPAN_ID = Regex("[a-f0-9]{16}")
         fun error(status: Int, code: String, message: String, headers: Map<String, String> = emptyMap()) =

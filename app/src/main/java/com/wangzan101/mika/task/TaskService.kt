@@ -505,8 +505,9 @@ class TaskService : Service() {
 
         /** [checkGoal] 是只读检查目标,[condition] 是给人看的用户条件原文;动作仍使用 [goal]。 */
         fun startTrigger(context: Context, goal: String, threadId: String, windowKey: String,
-            checkGoal: String? = null, condition: String? = null) {
+            checkGoal: String? = null, condition: String? = null, automatic: Boolean = true) {
             if (FeatureFlags.get(context).quitRequested()) return
+            if (automatic && com.wangzan101.mika.duty.DutyRuntime.blocksAutomatic(context)) return
             val checking = checkGoal != null
             // 闹钟广播一结束系统就不再撑 CPU:撑到服务处理完这次启动(见 [TriggerHandoffWake])
             TriggerHandoffWake.hold(context)

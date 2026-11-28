@@ -31,10 +31,11 @@ internal class SandboxCapability(
     private val budgetMs: Long = SANDBOX_BUDGET_MS,
     folderFileImporter: FolderFileImporter? = null,
     private val folderTools: List<AgentTool> = emptyList(),
+    scriptSecrets: com.wangzan101.mika.core.duty.SecretVault? = null,
 ) : Capability {
     override val id = SANDBOX
 
-    val runner = port?.let { SandboxTools(it, workspace, visionEnabled, onCommand = onCommand, onProgress = onProgress, onPreparing = onPreparing, onScript = onScript, folderAccess = folderAccess, folderFileImporter = folderFileImporter) }
+    val runner = port?.let { SandboxTools(it, workspace, visionEnabled, onCommand = onCommand, onProgress = onProgress, onPreparing = onPreparing, onScript = onScript, folderAccess = folderAccess, folderFileImporter = folderFileImporter, scriptSecrets = scriptSecrets) }
 
     /** 设备支持沙箱(工具已提供,可能还在准备)。 */
     fun available(): Boolean = runner?.available() == true

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duty_quiet_detail">Saat ini nyala, rencana model yang jatuh tempo menunggu sampai jendela selesai, lalu berjalan sekali. Pengingat tetap sampai. Waktu mulai dan selesai yang sama tidak menunggu.</string>
+    <string name="duty_health_a11y">Aksesibilitas tidak terhubung</string>
+    <string name="duty_health_battery">Penggunaan baterai dibatasi</string>
+    <string name="duty_health_assistant">Asisten tidak sedang berjalan</string>
+    <string name="duty_fuse_paused">Rencana model dijeda setelah gangguan berulang</string>
+    <string name="duty_fuse_continue">Lanjutkan</string>
+    <string name="duty_intent_title">Maksud jangka panjang</string>
+    <string name="duty_intent_hint">Satu baris. Menyimpan membuat rencana yang dijeda.</string>
+    <string name="duty_intent_save">Simpan</string>
+    <string name="duty_intent_saved">Disimpan sebagai rencana yang dijeda</string>
+    <string name="duty_hold_title">Draf yang menunggu</string>
+    <string name="duty_hold_agree">Izinkan sekali</string>
+    <string name="duty_hold_deny">Tolak</string>
+    <string name="duty_allow_title">Daftar izin kirim</string>
+    <string name="duty_allow_sub">Saat Anda pergi, hanya nama di bilah judul aplikasi ini yang boleh terkirim. Daftar kosong menahan setiap kiriman.</string>
+    <string name="duty_allow_package">Paket aplikasi</string>
+    <string name="duty_allow_target">Nama di judul</string>
+    <string name="duty_allow_add">Tambah</string>
+    <string name="duty_ban_title">Blokir paket</string>
+    <string name="duty_ban_add">Blokir kirim, hapus, dan bayar</string>
+    <string name="duty_secret_title">Rahasia skrip</string>
+    <string name="duty_secret_name">Nama</string>
+    <string name="duty_secret_value">Nilai</string>
+    <string name="duty_secret_add">Simpan di ponsel ini</string>
+    <string name="duty_secret_saved">Tersimpan. Nilainya tetap di ponsel ini.</string>
+    <string name="duty_sms_title">Ringkasan SMS</string>
+    <string name="duty_sms_sub">Mati secara bawaan. Hanya pengirim di daftar. Kode, kata sandi, dan nomor kartu dibuang tanpa catatan.</string>
+    <string name="duty_sms_sender">Pengirim</string>
+    <string name="duty_sms_enable">Keluarkan pengirim di daftar</string>
+    <string name="duty_sms_read">Baca sekarang</string>
+    <string name="duty_section">Tugas ponsel cadangan</string>
+    <string name="duty_morning_title">Pagi</string>
+    <string name="duty_morning_note">Pemeriksaan pagi hari kerja pukul 8:00 terpasang dalam keadaan jeda. Nyalakan dari Rencana.</string>
+    <string name="duty_morning_unverified">Catatan pagi tidak dapat diverifikasi, jadi tidak ada yang dikirim.</string>
+    <string name="duty_calendar_allow">Izinkan membaca kalender</string>
+    <string name="duty_remove">Hapus</string>
+</resources>

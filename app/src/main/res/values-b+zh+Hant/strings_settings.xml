@@ -256,7 +256,7 @@
     <plurals name="settings_auto_archive_days">
         <item quantity="other">%1$d 天</item>
     </plurals>
-    <string name="settings_scheduled_quiet">定時任務勿擾時段</string>
+    <string name="settings_scheduled_quiet">免打擾（模型計畫會推遲）</string>
     <string name="settings_scheduled_quiet_start">開始時間</string>
     <string name="settings_scheduled_quiet_end">結束時間</string>
     <string name="settings_scheduled_quiet_equal">請設定不同的開始與結束時間，通知才會靜音。</string>
